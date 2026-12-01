@@ -13,6 +13,7 @@ const index = siblings.findIndex(p => p.id === photo.id)
 const previous = siblings[index - 1], next = siblings[index + 1]
 const full = photo.variants?.[3840] || photo.preview
 const { settings, notes } = parseCamera(photo.camera)
+const hasPanningNotes = photo.id === '2b833398c03301dd5b121604'
 ---
 <BaseLayout meta={{ title: photo.title + ' · 光影档案', description: photo.caption || photo.alt }}>
   <main class="work">
@@ -52,6 +53,12 @@ const { settings, notes } = parseCamera(photo.camera)
           </dl>
         ) : null}
         {notes.length > 0 && <p class="camera-fallback">{notes.join(' · ')}</p>}
+        {hasPanningNotes && (
+          <p class="work-reading">
+            <a href="/blog/light-passes-here/">光从这里经过</a>
+            <a href="https://yenchiu.com/folio/photography/shutter-and-panning/">快门与追拍笔记</a>
+          </p>
+        )}
       </section>
     </div>
 
@@ -172,6 +179,20 @@ const { settings, notes } = parseCamera(photo.camera)
     line-height: 1.7;
     color: hsl(var(--muted-foreground));
     overflow-wrap: anywhere;
+  }
+  .work-reading {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    margin: .75rem 0 0;
+    font-size: .875rem;
+  }
+  .work-reading a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: underline;
+    text-underline-offset: .2em;
   }
   nav {
     display: flex;
