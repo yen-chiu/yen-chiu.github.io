@@ -11,7 +11,7 @@ slug: light-passes-here
 
 ## 风的形状
 
-[![一只德国牧羊犬向右奔跑，草地在身后拖成灰色的纹理](https://gallery-cdn.yenchiu.com/photos/2b833398c03301dd5b121604/v1/960.webp)](/gallery/photo/2b833398c03301dd5b121604/)
+![一只德国牧羊犬向右奔跑，草地在身后拖成灰色的纹理](https://gallery-cdn.yenchiu.com/photos/2b833398c03301dd5b121604/v1/960.webp)
 
 165 mm · f/6 · 1/60 秒 · ISO 3200
 
