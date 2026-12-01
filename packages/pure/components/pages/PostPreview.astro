@@ -3,7 +3,7 @@ import { Image } from 'astro:assets'
 import { render, type CollectionEntry, type CollectionKey } from 'astro:content'
 
 import { cn } from '../../utils'
-import { Button, FormattedDate, Icon } from '../user'
+import { FormattedDate, Icon } from '../user'
 
 type Props<T extends CollectionKey> = {
   post: CollectionEntry<T>
@@ -114,10 +114,10 @@ const postDate = data.updatedDate ?? data.publishDate ?? new Date(0)
             </div>
             {data.tags.length > 0 && (
               <object title='Tags' aria-label='Tags' aria-labelledby='Tags'>
-                <ul class='tag-list mt-1 flex gap-2'>
+                <ul class='tag-list mt-1'>
                   {data.tags.map((tag: string) => (
                     <li>
-                      <Button as='a' title={tag} href={`/tags/${tag}`} variant='pill' />
+                      <a class='post-tag' href={`/tags/${encodeURIComponent(tag)}`} aria-label={`查看标签 ${tag} 的文章`}>#{tag}</a>
                     </li>
                   ))}
                 </ul>
@@ -168,6 +168,34 @@ const postDate = data.updatedDate ?? data.publishDate ?? new Date(0)
         stroke: var(--preview-highlight-final) !important;
       }
     }
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .35rem .45rem;
+      min-width: 0;
+      max-width: 100%;
+      padding: 0;
+      list-style: none;
+    }
+    .tag-list li { flex: 0 0 auto; max-width: 100%; min-width: 0; }
+    .post-tag {
+      display: inline-block;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      vertical-align: middle;
+      padding: .2rem .6rem;
+      border: 1px solid hsl(var(--foreground) / .14);
+      border-radius: 999px;
+      background: hsl(var(--background) / .22);
+      color: hsl(var(--foreground) / .85);
+      font-size: .75rem;
+      line-height: 1.5;
+      text-decoration: none;
+    }
+    .post-tag:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
     .cover-image {
       -webkit-mask-image: -webkit-linear-gradient(left, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 1) 100%);
       -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 1) 100%);
