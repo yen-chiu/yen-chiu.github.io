@@ -634,7 +634,7 @@ async function setupSearch(searchElement: Element, _currentSlug: string, data: C
       return
     }
     if (
-      (e.key === 'ArrowDown' || e.key === 'ArrowUp') &&
+      !e.isComposing && (e.key === 'ArrowDown' || e.key === 'ArrowUp') &&
       (active === searchBar || results.contains(active))
     ) {
       e.preventDefault()
@@ -1053,7 +1053,7 @@ async function setupSearch(searchElement: Element, _currentSlug: string, data: C
         searchResults = await index.searchAsync({
           query: currentSearchTerm,
           limit: numSearchResults,
-          index: ['title', 'content']
+          index: ['title', 'content', 'tags']
         })
       } else {
         return
@@ -1085,6 +1085,11 @@ async function setupSearch(searchElement: Element, _currentSlug: string, data: C
   let timeout: ReturnType<typeof setTimeout> | null = null
   function onTypeLazy(e: Event) {
     if (timeout !== null) clearTimeout(timeout)
+    if (e instanceof InputEvent && e.isComposing) {
+      searchRequest++
+      previewRequest++
+      return
+    }
     searchRequest++
     previewRequest++
     const value = (e.target as HTMLInputElement).value
@@ -1096,47 +1101,71 @@ async function setupSearch(searchElement: Element, _currentSlug: string, data: C
     }
   }
   searchBar.addEventListener('input', onTypeLazy)
+  searchBar.addEventListener('compositionend', onTypeLazy)
 
   await fillDocument(data)
   searchRoot.dataset.searchReady = 'true'
 }
 
-let indexPopulated = false
+let indexPopulation: Promise<void> | undefined
 let contentIndexPromise: Promise<ContentIndex> | undefined
 
-async function fillDocument(data: ContentIndex) {
-  if (indexPopulated) return
-  let id = 0
-  const promises: Array<Promise<unknown>> = []
-  for (const [slug, fileData] of Object.entries<ContentDetails>(data)) {
-    promises.push(
-      index.addAsync({
-        id: id++,
-        slug: slug,
-        title: fileData.title,
-        content: fileData.content,
-        tags: fileData.tags
+function fillDocument(data: ContentIndex): Promise<void> {
+  indexPopulation ??= (async () => {
+    let id = 0
+    for (const [slug, fileData] of Object.entries(data)) {
+      await index.addAsync({
+        id: id++, slug, title: fileData.title,
+        content: fileData.content, tags: fileData.tags
       })
-    )
-  }
+    }
+  })().catch((error) => {
+    indexPopulation = undefined
+    throw error
+  })
+  return indexPopulation
+}
 
-  await Promise.all(promises)
-  indexPopulated = true
+async function loadContentIndex(): Promise<ContentIndex> {
+  contentIndexPromise ??= fetch(sitePath('contentIndex.json')).then((response) => {
+    if (!response.ok) throw new Error('Failed to fetch contentIndex.json')
+    return response.json() as Promise<ContentIndex>
+  })
+  return contentIndexPromise.catch((error) => {
+    contentIndexPromise = undefined
+    throw error
+  })
+}
+
+// Shared full-text index for the global dialog and the 404 art scene.
+export async function searchSite(raw: string, limit = 5) {
+  const term = raw.trim()
+  if (!term || term === '#') return []
+  const data = await loadContentIndex()
+  await fillDocument(data)
+  const slugs = Object.keys(data)
+  const tagMode = term.startsWith('#')
+  const query = tagMode ? term.slice(1).trim() : term
+  if (!query) return []
+  const result = await index.searchAsync({
+    query,
+    limit,
+    index: tagMode ? ['tags'] : ['title', 'content', 'tags']
+  })
+  const ids = [...new Set(['title', 'tags', 'content'].flatMap((field) =>
+    (result.find((entry) => entry.field === field)?.result ?? []) as number[]
+  ))].slice(0, limit)
+  return ids.flatMap((id) => {
+    const slug = slugs[id]
+    const item = data[slug]
+    return item ? [{ title: item.title, url: resolveUrl(slug), date: item.publishDate ?? '' }] : []
+  })
 }
 
 // Initialize search when DOM is ready
 export async function initSearch() {
   const currentSlug = getCurrentSlug()
-
-  contentIndexPromise ??= fetch(sitePath('contentIndex.json')).then((response) => {
-    if (!response.ok) throw new Error('Failed to fetch contentIndex.json')
-    return response.json() as Promise<ContentIndex>
-  })
-
-  const data = await contentIndexPromise.catch((error) => {
-    contentIndexPromise = undefined
-    throw error
-  })
+  const data = await loadContentIndex()
   const searchElements = document.getElementsByClassName('search')
 
   for (const element of searchElements) {
