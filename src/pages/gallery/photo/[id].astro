@@ -53,14 +53,18 @@ const hasPanningNotes = photo.id === '2b833398c03301dd5b121604'
           </dl>
         ) : null}
         {notes.length > 0 && <p class="camera-fallback">{notes.join(' · ')}</p>}
-        {hasPanningNotes && (
-          <p class="work-reading">
-            <a href="/blog/light-passes-here/">光从这里经过</a>
-            <a href="https://yenchiu.com/folio/photography/shutter-and-panning/">快门与追拍笔记</a>
-          </p>
-        )}
       </section>
     </div>
+
+    {hasPanningNotes && (
+      <section class="related-articles" aria-labelledby="related-articles-title">
+        <h2 id="related-articles-title">相关文章</h2>
+        <ul>
+          <li><a href="/blog/light-passes-here/">光从这里经过</a></li>
+          <li><a href="https://yenchiu.com/folio/photography/shutter-and-panning/">快门与追拍笔记</a></li>
+        </ul>
+      </section>
+    )}
 
     <nav aria-label="相册作品导航">
       {previous && <a class="previous" href={'/gallery/photo/' + previous.id + '/'}><span>上一篇</span><strong>← {previous.title}</strong></a>}
@@ -180,17 +184,30 @@ const hasPanningNotes = photo.id === '2b833398c03301dd5b121604'
     color: hsl(var(--muted-foreground));
     overflow-wrap: anywhere;
   }
-  .work-reading {
+  .related-articles {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid hsl(var(--foreground) / .18);
+  }
+  .related-articles h2 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .related-articles ul {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 1rem;
-    margin: .75rem 0 0;
-    font-size: .875rem;
+    gap: 0 1.5rem;
+    margin: .25rem 0 0;
+    padding: 0;
+    list-style: none;
   }
-  .work-reading a {
+  .related-articles a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+    font-size: .875rem;
+    overflow-wrap: anywhere;
     text-decoration: underline;
     text-underline-offset: .2em;
   }
@@ -220,5 +237,6 @@ const hasPanningNotes = photo.id === '2b833398c03301dd5b121604'
   }
   @media (max-width: 600px) {
     .camera-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .related-articles ul { flex-direction: column; }
   }
 </style>
